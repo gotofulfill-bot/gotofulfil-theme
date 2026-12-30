@@ -1,0 +1,121 @@
+{%- doc -%}
+  自定义色卡（交互式）
+
+  背景：主题原生色卡要求 `product_option_value.swatch` 有值，但集合页的 product
+  对象不加载该数据（同一商品在商品页有、列表页却是 nil），原生色卡块恒不渲染。
+
+  ⚠️ 另一个坑（2026-09-17）：**不要用 `product_option_value.variant`**。
+  主题自己的注释就写了它可能为 nil（多选项商品上尤其明显）：
+    # The `product_option_value.variant` can be nil when no valid variant is
+    # associated with the combination of the current option-value and the others.
+  实测：单选项商品（只 Farbe）能出色卡；双选项商品（Farbe + Größe）色卡整个不渲染。
+  改为**直接扫 product.variants 按 option 值匹配**，稳定得多。
+
+  交互：每个色卡带 data-media-id，点击由 assets/custom-card-swatches.js 拦截
+  → slideshow.select({ id }) 原地切图；href 保留为无 JS 时降级。
+
+  @param {object} product - 商品对象
+{%- enddoc -%}
+
+{%- liquid
+  assign max_swatches = 4
+  assign swatch_option = nil
+  assign opt_key = nil
+
+  # ① 先按选项名找「颜色」选项。
+  #    2026-10-22 修复：原来是「取第一个有变体主图的选项」，遇到选项顺序反了的商品
+  #    （如 Blazer 那款 option1=Taglia、option2=Colore）会选中「尺码」，
+  #    结果所有色卡都解析到同一张主图，表现为「5 个缩略图一模一样」。
+  assign color_names = 'colore,color,colour,farbe,couleur,coloris,colore unico' | split: ','
+  for opt in product.options_with_values
+    assign oname = opt.name | downcase | strip
+    for kw in color_names
+      if oname contains kw
+        assign swatch_option = opt
+        assign opt_key = 'option' | append: opt.position
+        break
+      endif
+    endfor
+    if swatch_option
+      break
+    endif
+  endfor
+
+  # ② 选项名认不出时用地数据兜底：选「不同选项值 → 不同主图」最多的那个选项。
+  #    颜色选项每个值对应不同实拍图，尺码选项所有值都指向同一张，天然可区分。
+  if swatch_option == nil
+    assign best_score = 0
+    for opt in product.options_with_values
+      assign key = 'option' | append: opt.position
+      assign seen = ','
+      assign score = 0
+      for val in opt.values
+        for variant in product.variants
+          if variant[key] == val.name
+            assign m = variant.featured_media
+            if m
+              assign mid = m.id | append: ','
+              unless seen contains mid
+                assign seen = seen | append: mid
+                assign score = score | plus: 1
+              endunless
+            endif
+            break
+          endif
+        endfor
+      endfor
+      if score > best_score
+        assign best_score = score
+        assign swatch_option = opt
+        assign opt_key = key
+      endif
+    endfor
+  endif
+-%}
+
+{%- if swatch_option -%}
+  <div class="custom-card-swatches" aria-label="{{ swatch_option.name | escape }}">
+    {%- for val in swatch_option.values limit: max_swatches -%}
+      {%- liquid
+        assign media_id = nil
+        assign img = nil
+        assign link = product.url
+        # 扫变体找该选项值对应的第一张主图
+        for variant in product.variants
+          if variant[opt_key] == val.name
+            assign m = variant.featured_media
+            if m
+              assign media_id = m.id
+              assign img = m.preview_image
+              assign link = product.url | append: '?variant=' | append: variant.id
+              break
+            endif
+          endif
+        endfor
+      -%}
+      <a
+        class="custom-card-swatches__item"
+        href="{{ link }}"
+        title="{{ val.name | escape }}"
+        {% if media_id %}data-media-id="{{ media_id }}"{% endif %}
+      >
+        {%- if img -%}
+          <img
+            src="{{ img | image_url: width: 80 }}"
+            alt="{{ val.name | escape }}"
+            width="32"
+            height="32"
+            loading="lazy"
+          >
+        {%- else -%}
+          <span class="custom-card-swatches__fallback">{{ val.name | slice: 0, 1 }}</span>
+        {%- endif -%}
+      </a>
+    {%- endfor -%}
+
+    {%- assign remaining = swatch_option.values.size | minus: max_swatches -%}
+    {%- if remaining > 0 -%}
+      <span class="custom-card-swatches__more">+{{ remaining }}</span>
+    {%- endif -%}
+  </div>
+{%- endif -%}

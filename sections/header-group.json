@@ -1,0 +1,162 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:names.header",
+  "sections": {
+    "custom_liquid_GGNnJ9": {
+      "type": "custom-liquid",
+      "name": "Countdown cyber wk",
+      "settings": {
+        "custom_liquid": "<style>\n  .bf-countdown-wrap {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    padding: 15px;\n    font-family: inherit;\n    font-size: 13px;\n    font-weight: 600;\n    color: #ffffff;\n    letter-spacing: 0.5px;\n    flex-wrap: wrap;\n    gap: 8px 10px;\n  }\n  .bf-text { margin: 0; }\n  .bf-timer { display: flex; gap: 6px; }\n  .bf-box {\n    background-color: #ffffff29;\n    color: #ffffff;\n    padding: 3px 6px;\n    border-radius: 4px;\n    font-size: 11px;\n    font-weight: 600;\n    display: inline-block;\n    min-width: 28px;\n    text-align: center;\n    font-variant-numeric: tabular-nums;\n  }\n  .bf-box-red {\n    background-color: #f83a3a;\n    color: #ffffff;\n  }\n</style>\n\n<div class=\"bf-countdown-wrap\" id=\"bfCountdownWrap\" data-shop-lang=\"{{ request.locale.iso_code | downcase | slice: 0, 2 }}\">\n  <div class=\"bf-text\" id=\"bf-text\">I SALDI DI FINE ANNO FINISCONO TRA</div>\n  <div class=\"bf-timer\" id=\"bf-timer\">\n    <div class=\"bf-box\" id=\"bf-d\">00d</div>\n    <div class=\"bf-box\" id=\"bf-h\">00h</div>\n    <div class=\"bf-box\" id=\"bf-m\">00m</div>\n    <div class=\"bf-box bf-box-red\" id=\"bf-s\">00s</div>\n  </div>\n</div>\n\n<!-- 兜底动态翻译库（仅当遇到未预设的小语种时自动启用） -->\n<script src=\"https://cdn.staticfile.net/translate.js/3.16.0/translate.js\" defer></script>\n\n<script>\n  (function() {\n    // ==========================================\n    // 1. 意大利时间 (CET, UTC+1) 2027年1月1日 00:00:00\n    //    对应 UTC 时间为 2026年12月31日 23:00:00\n    // ==========================================\n    const deadline = Date.UTC(2026, 11, 31, 23, 0, 0);\n\n    // ==========================================\n    // 2. 多语言文案字典（统一使用 d/h/m/s 单位）\n    // ==========================================\n    const I18N = {\n      it: 'I SALDI DI FINE ANNO FINISCONO TRA',\n      fr: 'LES SOLDES DE FIN D\\'ANNÉE SE TERMINENT DANS',\n      es: 'LAS REBAJAS DE FIN DE AÑO TERMINAN EN',\n      de: 'JAHRESENDSALE ENDET IN',\n      en: 'YEAR-END SALE ENDS IN'\n    };\n\n    const wrap = document.getElementById('bfCountdownWrap');\n    const elText = document.getElementById('bf-text');\n    const elD = document.getElementById('bf-d');\n    const elH = document.getElementById('bf-h');\n    const elM = document.getElementById('bf-m');\n    const elS = document.getElementById('bf-s');\n\n    let lastLang = '';\n\n    function detectLang() {\n      const htmlLang = (document.documentElement.lang || '').toLowerCase().slice(0, 2);\n      const pathMatch = window.location.pathname.toLowerCase().match(/^\\/([a-z]{2})(?:\\/|$)/);\n      const urlLang = pathMatch ? pathMatch[1] : '';\n      const shopLang = (wrap?.dataset.shopLang || '').toLowerCase().slice(0, 2);\n      return urlLang || htmlLang || shopLang || 'it';\n    }\n\n    function applyLanguage() {\n      const lang = detectLang();\n      if (lang === lastLang) return;\n      lastLang = lang;\n\n      if (I18N[lang]) {\n        elText.textContent = I18N[lang];\n      } else {\n        elText.textContent = I18N.it;\n        if (typeof translate !== 'undefined') {\n          try {\n            translate.language.setLocal('italian');\n            translate.service.use('client.edge');\n            translate.language.autoDetect();\n            translate.execute(elText);\n          } catch (e) {}\n        }\n      }\n    }\n\n    let timerInterval;\n    function updateTimer() {\n      const now = Date.now();\n      const distance = deadline - now;\n\n      if (distance <= 0) {\n        elD.innerText = '00d';\n        elH.innerText = '00h';\n        elM.innerText = '00m';\n        elS.innerText = '00s';\n        clearInterval(timerInterval);\n        return;\n      }\n\n      const days = Math.floor(distance / (1000 * 60 * 60 * 24));\n      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));\n      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));\n      const seconds = Math.floor((distance % (1000 * 60)) / 1000);\n\n      elD.innerText = String(days).padStart(2, '0') + 'd';\n      elH.innerText = String(hours).padStart(2, '0') + 'h';\n      elM.innerText = String(minutes).padStart(2, '0') + 'm';\n      elS.innerText = String(seconds).padStart(2, '0') + 's';\n    }\n\n    applyLanguage();\n    updateTimer();\n    timerInterval = setInterval(updateTimer, 1000);\n\n    // 监听前端语言切换器对 <html lang> 的实时修改\n    new MutationObserver(() => {\n      applyLanguage();\n    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });\n  })();\n</script>",
+        "background_color": "#620a12",
+        "section_width": "full-width",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "header_section": {
+      "type": "header",
+      "blocks": {
+        "header-logo": {
+          "type": "_header-logo",
+          "static": true,
+          "settings": {
+            "hide_logo_on_home_page": false,
+            "padding-block-start": 0,
+            "padding-block-end": 0
+          },
+          "blocks": {}
+        },
+        "header-menu": {
+          "type": "_header-menu",
+          "static": true,
+          "settings": {
+            "menu": "main-menu",
+            "background_color": "",
+            "text_color": "",
+            "type_font_primary_size": "0.75rem",
+            "menu_font_style": "regular",
+            "type_font_primary_link": "heading",
+            "type_case_primary_link": "none",
+            "menu_style": "featured_products",
+            "featured_products_aspect_ratio": "4 / 5",
+            "featured_collections_aspect_ratio": "16 / 9",
+            "image_border_radius": 2,
+            "navigation_bar": false,
+            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
+            "text_color_navigation_bar": "",
+            "drawer_accordion": false,
+            "drawer_accordion_expand_first": false,
+            "drawer_dividers": true
+          },
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "logo_position": "left",
+        "menu_position": "center",
+        "menu_row": "top",
+        "customer_account_menu": "customer-account-main-menu",
+        "show_search": true,
+        "search_position": "right",
+        "search_row": "top",
+        "show_country": true,
+        "country_selector_style": true,
+        "show_language": true,
+        "localization_font": "heading",
+        "localization_font_size": "0.875rem",
+        "localization_position": "right",
+        "localization_row": "top",
+        "section_width": "page-width",
+        "section_height": "standard",
+        "enable_sticky_header": "scroll-up",
+        "divider_width": 0,
+        "divider_size": "page-width",
+        "divider_color": "",
+        "border_width": 0,
+        "bottom_border_color": "",
+        "actions_display_style": "icon",
+        "actions_font_size": "0.875rem",
+        "actions_font": "body",
+        "actions_text_case": "none",
+        "background_color_top": "",
+        "text_color_top": "",
+        "background_color_bottom": "",
+        "text_color_bottom": "",
+        "bubble_style": "custom",
+        "bubble_background_color": "#e00e0e",
+        "bubble_text_color": "",
+        "enable_transparent_header_home": false,
+        "home_inverse_logo": true,
+        "text_color_transparent_home": "{{ settings.color_palette.background }}",
+        "enable_transparent_header_product": false,
+        "product_inverse_logo": false,
+        "text_color_transparent_product": "",
+        "enable_transparent_header_collection": false,
+        "collection_inverse_logo": false,
+        "text_color_transparent_collection": ""
+      }
+    },
+    "header_announcements_9jGBFp": {
+      "type": "header-announcements",
+      "blocks": {
+        "announcement_BxgCk9": {
+          "type": "_announcement",
+          "settings": {
+            "text": "<em><strong>FINO AL 50% DI SCONTO</strong></em>",
+            "link": "",
+            "font": "var(--font-subheading--family)",
+            "font_size": "0.875rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": "#ffffff"
+          },
+          "blocks": {}
+        },
+        "announcement_AH4nB3": {
+          "type": "_announcement",
+          "settings": {
+            "text": "<em><strong>SPEDIZIONE GRATUITA</strong></em>",
+            "link": "",
+            "font": "var(--font-subheading--family)",
+            "font_size": "0.875rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": "#ffffff"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "announcement_BxgCk9",
+        "announcement_AH4nB3"
+      ],
+      "custom_css": [],
+      "name": "t:names.announcement_bar",
+      "settings": {
+        "speed": 5,
+        "section_width": "page-width",
+        "background_color": "",
+        "divider_width": 0,
+        "divider_color": "{{ settings.color_palette.color2 }}",
+        "padding-block-start": 12,
+        "padding-block-end": 12
+      }
+    }
+  },
+  "order": [
+    "custom_liquid_GGNnJ9",
+    "header_section",
+    "header_announcements_9jGBFp"
+  ]
+}

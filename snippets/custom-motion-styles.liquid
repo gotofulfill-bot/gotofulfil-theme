@@ -1,0 +1,76 @@
+{%- doc -%}
+  页面动效增强（自定义，可整体删除以还原）
+
+  解决什么问题：
+  主题默认的页面切换过渡时长只有 0.125s（见 theme-styles-variables.liquid），
+  快到肉眼无法感知，等于"没有过渡"。这里单独覆盖 view-transition 变量，把时长
+  拉长到可感知的区间，并收敛上移幅度，做出丝滑的淡入效果。
+
+  为什么不直接改 --animation-speed：
+  该变量被 base.css 引用 13 处，改动会连带拖慢全站微交互（按钮、抽屉等）。
+
+  ⚠️ 用 stylesheet 标签，不要用 style 标签（2026-09-18 优化）：
+  与主题自带的 style snippet 保持一致。style 标签会把 CSS 内联进每一个页面的
+  HTML（本文件约 1.5 KB）；stylesheet 标签则打包进 compiled_assets/styles.css
+  —— 独立文件、自动压缩（注释被剥掉）、跨页缓存、且 <head> 里已经加载。
+
+  ⚠️ 本文件重定义了主题的 @keyframes slideInTopViewTransition（上移幅度 100px → 24px）。
+  @keyframes 是全局的，同名时后定义者生效 —— 依赖本文件的打包顺序排在主题之后。
+  改动后务必确认 compiled_assets/styles.css 里本文件的定义在后面。
+
+  调参入口：
+    --motion-page-out-duration  旧页面淡出时长（默认 0.25s）
+    --motion-page-in-duration   新页面淡入+上移时长（默认 0.45s）
+
+  @example
+  {% render 'custom-motion-styles' %}
+{%- enddoc -%}
+
+{% stylesheet %}
+  :root {
+    --motion-page-out-duration: 0.25s;
+    --motion-page-in-duration: 0.45s;
+
+    /* 覆盖主题默认的 page transition 变量（原为 var(--animation-speed) = 0.125s） */
+    --view-transition-old-main-content:
+      var(--motion-page-out-duration) var(--animation-timing-fade-out) both fadeOut;
+    --view-transition-new-main-content:
+      var(--motion-page-in-duration) var(--animation-timing-fade-in) both fadeIn,
+      var(--motion-page-in-duration) var(--animation-timing-fade-in) both slideInTopViewTransition;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* 上移幅度由 100px 收敛到 24px，观感更含蓄 */
+    @keyframes slideInTopViewTransition {
+      from {
+        transform: translateY(24px);
+      }
+    }
+
+    /* 首次打开页面时主内容区渐显（纯 opacity，不用 transform，
+       避免给 #MainContent 建立包含块而影响其内部的 fixed/sticky 元素） */
+    @keyframes pageOpenFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* 支持 :active-view-transition 的浏览器：站内跳转交给 View Transition，
+       首次打开才渐显，避免两套动画叠加 */
+    @supports selector(:active-view-transition) {
+      html:not(:active-view-transition) #MainContent {
+        animation: pageOpenFadeIn var(--motion-page-in-duration) var(--animation-timing-fade-in) both;
+      }
+    }
+
+    /* 不支持该伪类的浏览器（也无 View Transition）：始终渐显 */
+    @supports not selector(:active-view-transition) {
+      #MainContent {
+        animation: pageOpenFadeIn var(--motion-page-in-duration) var(--animation-timing-fade-in) both;
+      }
+    }
+  }
+{% endstylesheet %}
